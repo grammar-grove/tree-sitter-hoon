@@ -345,6 +345,8 @@ module.exports = grammar({
       ),
     rune: ($) => "感#)@!(",
     // Runes read as two tokens, because the first also starts other syntax.
+    _runeZaptis: (_) => seq("!", "="),
+    _runeZapwut: (_) => seq("!", "?"),
     _runeBuccol: (_) => seq("$", ":"),
     _runeBuclus: (_) => seq("$", "+"),
     _runeCendot: (_) => seq("%", "."),
@@ -733,12 +735,12 @@ module.exports = grammar({
     zapgarTall: ($) => seq(alias("!>", $.rune), $.Gap, $._hoonTall),
     zapgalTall: ($) => seq(alias("!<", $.rune), $.Gap, $._specTall, $.Gap, $._hoonTall),
     zapmicTall: ($) => seq(alias("!;", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
-    zaptisTall: ($) => prec(1, seq(alias(seq("!", "="), $.rune), $.Gap, $._hoonTall)),
+    zaptisTall: ($) => prec.dynamic(2, seq(alias($._runeZaptis, $.rune), $.Gap, $._hoonTall)),
     zapwutTall: ($) =>
-      prec(
-        1,
+      prec.dynamic(
+        2,
         seq(
-          alias(seq("!", "?"), $.rune),
+          alias($._runeZapwut, $.rune),
           $.Gap,
           choice($.number, seq("[", $.number, $._space, $.number, "]")),
           $.Gap,
@@ -1022,12 +1024,12 @@ module.exports = grammar({
     zapgarWide: ($) => seq(alias("!>", $.rune), "(", $._hoonWide, ")"),
     zapgalWide: ($) => seq(alias("!<", $.rune), "(", $._specWide, $._space, $._hoonWide, ")"),
     zapmicWide: ($) => seq(alias("!;", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
-    zaptisWide: ($) => prec(1, seq(alias(seq("!", "="), $.rune), "(", $._hoonWide, ")")),
+    zaptisWide: ($) => prec.dynamic(2, seq(alias($._runeZaptis, $.rune), "(", $._hoonWide, ")")),
     zapwutWide: ($) =>
-      prec(
-        1,
+      prec.dynamic(
+        2,
         seq(
-          alias(seq("!", "?"), $.rune),
+          alias($._runeZapwut, $.rune),
           "(",
           choice($.number, seq("[", $.number, $._space, $.number, "]")),
           $._space,
@@ -1095,7 +1097,7 @@ module.exports = grammar({
         optional("~"),
       ),
     increment: ($) => seq("+", "(", $._hoonWide, ")"),
-    equality: ($) => prec(1, seq("=", "(", $._hoonWide, $._space, $._hoonWide, ")")),
+    equality: ($) => prec.dynamic(1, seq("=", "(", $._hoonWide, $._space, $._hoonWide, ")")),
     typeCast: ($) => seq("`", $._specWide, "`", $._hoonWide), //`specWide`hoonWide
     nullList: ($) => prec(1, seq("`", $._hoonWide)),
     bunt: ($) => prec(1, seq("*", $._specWide)),
@@ -1270,6 +1272,11 @@ module.exports = grammar({
   },
   extras: ($) => [$.lineComment],
   conflicts: ($) => [
+    [$.gateCall, $.equality],
+    [$._specFace, $._runeZaptis, $.wrapFace2, $.equality],
+    [$._runeZapwut, $.typeUnion, $.mold],
+    [$._runeZapwut, $.mold],
+    [$._runeZapwut, $.typeUnion],
     [$._specFace, $.wrapFace2],
     [$._specFace, $._skinWide],
     [$._runeBuccol, $.name],

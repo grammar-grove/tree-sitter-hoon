@@ -1558,6 +1558,32 @@
       "type": "STRING",
       "value": "感#)@!("
     },
+    "_runeZaptis": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "!"
+        },
+        {
+          "type": "STRING",
+          "value": "="
+        }
+      ]
+    },
+    "_runeZapwut": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "!"
+        },
+        {
+          "type": "STRING",
+          "value": "?"
+        }
+      ]
+    },
     "_runeBuccol": {
       "type": "SEQ",
       "members": [
@@ -7352,25 +7378,16 @@
       ]
     },
     "zaptisTall": {
-      "type": "PREC",
-      "value": 1,
+      "type": "PREC_DYNAMIC",
+      "value": 2,
       "content": {
         "type": "SEQ",
         "members": [
           {
             "type": "ALIAS",
             "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "!"
-                },
-                {
-                  "type": "STRING",
-                  "value": "="
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_runeZaptis"
             },
             "named": true,
             "value": "rune"
@@ -7387,25 +7404,16 @@
       }
     },
     "zapwutTall": {
-      "type": "PREC",
-      "value": 1,
+      "type": "PREC_DYNAMIC",
+      "value": 2,
       "content": {
         "type": "SEQ",
         "members": [
           {
             "type": "ALIAS",
             "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "!"
-                },
-                {
-                  "type": "STRING",
-                  "value": "?"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_runeZapwut"
             },
             "named": true,
             "value": "rune"
@@ -11532,25 +11540,16 @@
       ]
     },
     "zaptisWide": {
-      "type": "PREC",
-      "value": 1,
+      "type": "PREC_DYNAMIC",
+      "value": 2,
       "content": {
         "type": "SEQ",
         "members": [
           {
             "type": "ALIAS",
             "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "!"
-                },
-                {
-                  "type": "STRING",
-                  "value": "="
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_runeZaptis"
             },
             "named": true,
             "value": "rune"
@@ -11571,25 +11570,16 @@
       }
     },
     "zapwutWide": {
-      "type": "PREC",
-      "value": 1,
+      "type": "PREC_DYNAMIC",
+      "value": 2,
       "content": {
         "type": "SEQ",
         "members": [
           {
             "type": "ALIAS",
             "content": {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "STRING",
-                  "value": "!"
-                },
-                {
-                  "type": "STRING",
-                  "value": "?"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_runeZapwut"
             },
             "named": true,
             "value": "rune"
@@ -12214,7 +12204,7 @@
       ]
     },
     "equality": {
-      "type": "PREC",
+      "type": "PREC_DYNAMIC",
       "value": 1,
       "content": {
         "type": "SEQ",
@@ -13777,6 +13767,29 @@
     }
   ],
   "conflicts": [
+    [
+      "gateCall",
+      "equality"
+    ],
+    [
+      "_specFace",
+      "_runeZaptis",
+      "wrapFace2",
+      "equality"
+    ],
+    [
+      "_runeZapwut",
+      "typeUnion",
+      "mold"
+    ],
+    [
+      "_runeZapwut",
+      "mold"
+    ],
+    [
+      "_runeZapwut",
+      "typeUnion"
+    ],
     [
       "_specFace",
       "wrapFace2"

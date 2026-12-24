@@ -102,8 +102,8 @@ zaptis_wide
 ---
 
 (source_file
-    (zaptisWide (rune) (rune) (name)) (Gap)
-    (zaptisWide (rune) (rune) (number))
+    (zaptisWide (rune) (name)) (Gap)
+    (zaptisWide (rune) (number))
 )
 
 ==================
@@ -114,8 +114,8 @@ zaptis_tall
 ---
 
 (source_file
-    (zaptisTall (rune) (rune) (Gap) (name)) (Gap)
-    (zaptisTall (rune) (rune) (Gap) (number))
+    (zaptisTall (rune) (Gap) (name)) (Gap)
+    (zaptisTall (rune) (Gap) (number))
 )
 
 ==================
@@ -126,8 +126,8 @@ zapwut_wide
 ---
 
 (source_file
-    (zapwutWide (rune) (rune) (number) (name)) (Gap)
-    (zapwutWide (rune) (rune) (number) (number) (name))
+    (zapwutWide (rune) (number) (name)) (Gap)
+    (zapwutWide (rune) (number) (number) (name))
 )
 
 ==================
@@ -138,8 +138,8 @@ zapwut_tall
 ---
 
 (source_file
-    (zapwutTall (rune) (rune) (Gap) (number) (Gap) (name)) (Gap)
-    (zapwutTall (rune) (rune) (Gap) (number) (number) (Gap) (name))
+    (zapwutTall (rune) (Gap) (number) (Gap) (name)) (Gap)
+    (zapwutTall (rune) (Gap) (number) (number) (Gap) (name))
 )
 
 ==================
@@ -223,3 +223,16 @@ zapzap
 (source_file
     (zapzap (rune))
 )
+
+==================
+not-equal and negated unions are not the zap runes
+==================
+!=(a b)
+
+!?(a b)
+---
+
+(source_file
+  (logicalNot (equality (name) (name)))
+  (Gap)
+  (logicalNot (typeUnion (name) (name))))
