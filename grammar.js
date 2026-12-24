@@ -1,3 +1,6 @@
+// An element or attribute name, optionally namespaced: `div`, `xlink_href`.
+const sailName = /[a-zA-Z][a-zA-Z0-9-]*(_[a-zA-Z][a-zA-Z0-9-]*)?/;
+
 module.exports = grammar({
   name: "hoon",
   rules: {
@@ -133,6 +136,8 @@ module.exports = grammar({
         $.micgalTall,
         $.miclusTall,
         $.micmicTall,
+        $.sailElement,
+        $.sailText,
         $.micfasTall,
         $.micsigTall,
         $.mictarTall,
@@ -466,6 +471,35 @@ module.exports = grammar({
     kettarTall: ($) => seq(alias("^*", $.rune), $.Gap, $._specTall),
     kettisTall: ($) => seq(alias("^=", $.rune), $.Gap, $._skinTall, $.Gap, $._hoonTall),
     ketwutTall: ($) => seq(alias("^?", $.rune), $.Gap, $._hoonTall),
+    // Sail, the XML syntax. An element ends with `;` (empty), with `: text` up to the end of the
+    // line, or with its attributes and children on the following lines, closed by `==`.
+    sailElement: ($) =>
+      seq(
+        alias(";", $.rune),
+        $.sailTag,
+        repeat(choice($.sailClass, $.sailId, $.sailHref, $.sailSrc)),
+        optional($.sailAttributes),
+        choice(
+          token.immediate(";"),
+          seq(token.immediate(":"), repeat($._sailInline)),
+          seq($.Gap, repeat(seq($.sailTallAttribute, $.Gap)), repeat(seq($._sailChild, $.Gap)), $.seriesTerminator),
+        ),
+      ),
+    _sailChild: ($) => choice($.sailElement, $.sailText, $.miclusTall, $.mictarTall, $.micfasTall, $.mictisTall),
+    // A line of text among the children: `;` and two spaces.
+    sailText: ($) => prec.right(seq(alias(token(prec(1, ";  ")), $.rune), repeat($._sailInline))),
+    _sailInline: ($) => choice($.sailContent, $.interpolation),
+    sailContent: (_) => token.immediate(prec(2, /([^{\n\\]|\\.)+/)),
+    sailTag: (_) => token.immediate(sailName),
+    sailClass: (_) => token.immediate(seq(".", sailName)),
+    sailId: (_) => token.immediate(seq("#", sailName)),
+    sailHref: ($) => seq(token.immediate("/"), $.tapeOrCord),
+    sailSrc: ($) => seq(token.immediate("@"), $.tapeOrCord),
+    sailAttributes: ($) => seq(token.immediate("("), $.sailAttribute, repeat(seq(",", $._space, $.sailAttribute)), ")"),
+    sailAttribute: ($) => seq($.sailAttributeName, $._space, $._hoonWide),
+    sailTallAttribute: ($) => seq("=", $.sailAttributeName, $.Gap, $._hoonWide),
+    sailAttributeName: (_) => token(sailName),
+
     miccolTall: ($) =>
       seq(alias(";:", $.rune), $.Gap, $._hoonTall, $.Gap, repeat1(seq($._hoonTall, $.Gap)), $.seriesTerminator),
     micgalTall: ($) =>

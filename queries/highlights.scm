@@ -30,3 +30,9 @@
 (specialIndex) @constant.builtin
 (lark) @operator
 (fullContext) @constant.builtin
+
+(sailTag) @tag
+(sailAttributeName) @tag.attribute
+(sailClass) @attribute
+(sailId) @attribute
+(sailContent) @string

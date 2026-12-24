@@ -1,0 +1,33 @@
+
+==================
+sail elements
+==================
+;main.card#first
+  ;h2: Total for {name}
+  ;a/"/next"(class "more"): Next
+  ;img@"/dot.png";
+  ;br;
+  ;div
+    =title  "box"
+    ;  {name} has items :: left
+    ;+  item
+    ;*  items
+  ==
+==
+---
+
+(source_file
+  (sailElement (rune) (sailTag) (sailClass) (sailId) (Gap)
+    (sailElement (rune) (sailTag) (sailContent) (interpolation (name))) (Gap)
+    (sailElement (rune) (sailTag) (sailHref (tapeOrCord (stringContent)))
+      (sailAttributes (sailAttribute (sailAttributeName) (string (tapeOrCord (stringContent)))))
+      (sailContent)) (Gap)
+    (sailElement (rune) (sailTag) (sailSrc (tapeOrCord (stringContent)))) (Gap)
+    (sailElement (rune) (sailTag)) (Gap)
+    (sailElement (rune) (sailTag) (Gap)
+      (sailTallAttribute (sailAttributeName) (Gap) (string (tapeOrCord (stringContent)))) (Gap)
+      (sailText (rune) (interpolation (name)) (sailContent)) (Gap)
+      (miclusTall (rune) (Gap) (name)) (Gap)
+      (mictarTall (rune) (Gap) (name)) (Gap)
+      (seriesTerminator)) (Gap)
+    (seriesTerminator)))

@@ -764,6 +764,14 @@
         },
         {
           "type": "SYMBOL",
+          "name": "sailElement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sailText"
+        },
+        {
+          "type": "SYMBOL",
           "name": "micfasTall"
         },
         {
@@ -4004,6 +4012,377 @@
           "name": "_hoonTall"
         }
       ]
+    },
+    "sailElement": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": ";"
+          },
+          "named": true,
+          "value": "rune"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sailTag"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "sailClass"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "sailId"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "sailHref"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "sailSrc"
+              }
+            ]
+          }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "sailAttributes"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "IMMEDIATE_TOKEN",
+              "content": {
+                "type": "STRING",
+                "value": ";"
+              }
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "IMMEDIATE_TOKEN",
+                  "content": {
+                    "type": "STRING",
+                    "value": ":"
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_sailInline"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "Gap"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "sailTallAttribute"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "Gap"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_sailChild"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "Gap"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "seriesTerminator"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "_sailChild": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "sailElement"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sailText"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "miclusTall"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "mictarTall"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "micfasTall"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "mictisTall"
+        }
+      ]
+    },
+    "sailText": {
+      "type": "PREC_RIGHT",
+      "value": 0,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "TOKEN",
+              "content": {
+                "type": "PREC",
+                "value": 1,
+                "content": {
+                  "type": "STRING",
+                  "value": ";  "
+                }
+              }
+            },
+            "named": true,
+            "value": "rune"
+          },
+          {
+            "type": "REPEAT",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_sailInline"
+            }
+          }
+        ]
+      }
+    },
+    "_sailInline": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "sailContent"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "interpolation"
+        }
+      ]
+    },
+    "sailContent": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 2,
+        "content": {
+          "type": "PATTERN",
+          "value": "([^{\\n\\\\]|\\\\.)+"
+        }
+      }
+    },
+    "sailTag": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[a-zA-Z][a-zA-Z0-9-]*(_[a-zA-Z][a-zA-Z0-9-]*)?"
+      }
+    },
+    "sailClass": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "."
+          },
+          {
+            "type": "PATTERN",
+            "value": "[a-zA-Z][a-zA-Z0-9-]*(_[a-zA-Z][a-zA-Z0-9-]*)?"
+          }
+        ]
+      }
+    },
+    "sailId": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "STRING",
+            "value": "#"
+          },
+          {
+            "type": "PATTERN",
+            "value": "[a-zA-Z][a-zA-Z0-9-]*(_[a-zA-Z][a-zA-Z0-9-]*)?"
+          }
+        ]
+      }
+    },
+    "sailHref": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "/"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tapeOrCord"
+        }
+      ]
+    },
+    "sailSrc": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "@"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "tapeOrCord"
+        }
+      ]
+    },
+    "sailAttributes": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "IMMEDIATE_TOKEN",
+          "content": {
+            "type": "STRING",
+            "value": "("
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sailAttribute"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_space"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "sailAttribute"
+              }
+            ]
+          }
+        },
+        {
+          "type": "STRING",
+          "value": ")"
+        }
+      ]
+    },
+    "sailAttribute": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "sailAttributeName"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_space"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_hoonWide"
+        }
+      ]
+    },
+    "sailTallAttribute": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "="
+        },
+        {
+          "type": "SYMBOL",
+          "name": "sailAttributeName"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "Gap"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_hoonWide"
+        }
+      ]
+    },
+    "sailAttributeName": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[a-zA-Z][a-zA-Z0-9-]*(_[a-zA-Z][a-zA-Z0-9-]*)?"
+      }
     },
     "miccolTall": {
       "type": "SEQ",

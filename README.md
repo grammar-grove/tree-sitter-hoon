@@ -12,7 +12,7 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
 
 ## Limits
 
-Sail (`;div`) is not parsed.
+Of Sail, inline tags (`;{b "bold"}`) and quoted text nodes (`;"text"`) are not parsed.
 
 ## Use
 
