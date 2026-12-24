@@ -1,32 +1,42 @@
 # tree-sitter-hoon
-Tree-sitter grammar for urbit language hoon
 
-## Using the tree-sitter command line tool
-You can install the tree-sitter-cli with cargo:
+[![CI](https://github.com/grammar-grove/tree-sitter-hoon/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-hoon/actions/workflows/ci.yml)
 
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Hoon, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
+
+## Origin
+
+Imported with its history from [urbit-pilled/tree-sitter-hoon](https://github.com/urbit-pilled/tree-sitter-hoon). Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
+
+## Limits
+
+Sail (`;div`) is not parsed.
+
+## Use
+
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
-cargo install tree-sitter-cli
-```
 
-or with npm:
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-```
-npm install tree-sitter-cli
-```
+## License
 
-You can also download a pre-built binary for your platform from the [tree-sitter releases](https://github.com/tree-sitter/tree-sitter/releases/) page.
-
-#### command line usage
-
-- To test the tree-sitter parser use: `tree-sitter test`
-- To compile the parser: `tree-sitter generate`
-- To parse a hoon file use: `tree-sitter parse <hoon-file>`
-
-
-
-## Code editor integrations
-Instructions on how to integrate tree-sitter with your editor/IDE here: https://github.com/urbit-pilled/hoon-ts-editors
-
-## Reference
-
-https://docs.urbit.org/language/hoon/reference/rune
+The upstream grammar is [BSD-3-Clause](LICENSE-BSD-3-Clause), copyright urbit-pilled. Changes made in Grammar Grove are
+[MIT](LICENSE). `queries/tags.scm` comes from
+[tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack) (MIT, Kreuzberg, Inc.).

@@ -107,7 +107,7 @@ typedef struct {
     uint16_t *data;
 } indent_vec;
 
-indent_vec indent_vec_new() {
+static indent_vec indent_vec_new() {
     indent_vec vec = VEC_NEW;
     vec.data = calloc(1, sizeof(uint16_t));
     vec.cap = 1;
@@ -120,7 +120,7 @@ typedef struct {
     Delimiter *data;
 } delimiter_vec;
 
-delimiter_vec delimiter_vec_new() {
+static delimiter_vec delimiter_vec_new() {
     delimiter_vec vec = VEC_NEW;
     vec.data = calloc(1, sizeof(Delimiter));
     vec.cap = 1;

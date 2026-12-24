@@ -20,3 +20,43 @@ line cord
 (source_file
     (string (tapeOrCord (stringContent)))
 )
+
+==================
+consecutive triple-quoted cords
+==================
+'''
+it's
+'''
+'''
+two
+'''
+---
+
+(source_file
+    (string (tapeOrCord (stringContent) (stringContent)))
+    (Gap)
+    (string (tapeOrCord (stringContent)))
+)
+
+==================
+triple-quoted cords in consecutive arms
+==================
+|%
+++  one
+'''
+.x{
+}
+'''
+++  two
+'''
+.y
+'''
+--
+---
+
+(source_file
+    (barcenTall (rune) (Gap)
+        (luslusTall (rune) (Gap) (name) (Gap) (string (tapeOrCord (stringContent)))) (Gap)
+        (luslusTall (rune) (Gap) (name) (Gap) (string (tapeOrCord (stringContent)))) (Gap)
+        (coreTerminator))
+)

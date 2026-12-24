@@ -81,3 +81,20 @@ interpolated multiline tape
         (stringContent)
     ))
 )
+
+==================
+consecutive triple-quoted tapes
+==================
+"""
+one
+"""
+"""
+two
+"""
+---
+
+(source_file
+    (string (tapeOrCord (stringContent)))
+    (Gap)
+    (string (tapeOrCord (stringContent)))
+)
