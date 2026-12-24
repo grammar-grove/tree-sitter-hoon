@@ -1,0 +1,41 @@
+==================
+a kelp with no arms
+==================
+|^  a
+--
+---
+
+(source_file
+  (barketTall
+    (rune)
+    (Gap)
+    (name)
+    (Gap)
+    (coreTerminator)))
+
+==================
+an empty core
+==================
+|%
+--
+---
+
+(source_file
+  (barcenTall
+    (rune)
+    (Gap)
+    (coreTerminator)))
+
+==================
+changes to the current subject
+==================
+a(, (b c))
+---
+
+(source_file
+  (resolveWingWithChanges
+    (name)
+    (stripFace)
+    (gateCall
+      (name)
+      (name))))

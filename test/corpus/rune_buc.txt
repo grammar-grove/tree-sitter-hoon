@@ -172,7 +172,7 @@ $+  stud  @ud
 ---
 
 (source_file
-    (buclusTall (rune) (rune) (Gap)
+    (buclusTall (rune) (Gap)
         (name) (Gap)
         (aura)
     )
@@ -185,7 +185,7 @@ $+(stud @ud)
 ---
 
 (source_file
-    (buclusWide (rune) (rune) (name) (aura))
+    (buclusWide (rune) (name) (aura))
 )
 
 ==================

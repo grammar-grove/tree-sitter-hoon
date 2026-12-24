@@ -1,6 +1,11 @@
 // An element or attribute name, optionally namespaced: `div`, `xlink_href`.
 const sailName = /[a-zA-Z][a-zA-Z0-9-]*(_[a-zA-Z][a-zA-Z0-9-]*)?/;
 
+// What may follow a Sail tag: classes, id, link or source, then attributes in parentheses.
+function sailHeadRest($) {
+  return [repeat(choice($.sailClass, $.sailId, $.sailHref, $.sailSrc)), optional($.sailAttributes)];
+}
+
 module.exports = grammar({
   name: "hoon",
   rules: {
@@ -17,9 +22,12 @@ module.exports = grammar({
         $.typeUnion,
         prec.left(
           0,
-          seq(choice($.parent, $.name), repeat(seq(":", choice($.parent, $.name, $.number, $.cell, $.stripFace)))),
+          seq(
+            choice($.parent, $.name, $.wingPath),
+            repeat(seq(":", choice($.parent, $.name, $.number, $.cell, $.stripFace, $.wingPath))),
+          ),
         ), // $.composeExpressions,
-        alias(prec.left(0, seq(optional($._specWide), "=", $._specWide)), $.wrapFace), // $.wrapFace,
+        alias($._specFace, $.wrapFace),
         $.mold,
         seq("[", $._specWide, repeat(seq($._space, $._specWide)), "]"), //$.cell
         $.normalize,
@@ -30,7 +38,10 @@ module.exports = grammar({
         $.cenlusWide,
         // $.wrapFace2,
         $.factoryGate,
+        $.zapzap,
+        alias($._pithPattern, $.path),
       ),
+    _specFace: ($) => prec.left(0, seq(optional($._specWide), "=", $._specWide)),
     _wingTall: ($) => choice($._wingWide, $.tisgalTall, $.tisgarTall),
     _wingWide: ($) =>
       choice(
@@ -138,6 +149,8 @@ module.exports = grammar({
         $.micmicTall,
         $.sailElement,
         $.sailText,
+        $.michepTall,
+        $.miccenTall,
         $.micfasTall,
         $.micsigTall,
         $.mictarTall,
@@ -289,6 +302,9 @@ module.exports = grammar({
         $.zapcolWide,
         $.zapdotWide,
         $.zapzap,
+        alias($._sailWideForm, $.sailElement),
+        $.sailQuote,
+        $.sailParen,
       ),
 
     _lusTall: ($) => choice($.luslusTall, $.lusbucTall, $.lusbarTall),
@@ -328,6 +344,12 @@ module.exports = grammar({
         $.bucwutWide,
       ),
     rune: ($) => "感#)@!(",
+    // Runes read as two tokens, because the first also starts other syntax.
+    _runeBuccol: (_) => seq("$", ":"),
+    _runeBuclus: (_) => seq("$", "+"),
+    _runeCendot: (_) => seq("%", "."),
+    _runeCensig: (_) => seq("%", "~"),
+    _runeWutcol: (_) => seq("?", ":"),
     lusbarTall: ($) => seq(alias("+|", $.rune), $.Gap, $._labelTall),
     lusbucTall: ($) => seq(alias("+$", $.rune), $.Gap, $.name, $.Gap, $._specTall),
     luslusTall: ($) => seq(alias("++", $.rune), $.Gap, $.name, $.Gap, $._hoonTall),
@@ -336,7 +358,7 @@ module.exports = grammar({
       seq(
         alias("|$", $.rune),
         $.Gap,
-        choice($.name, seq("[", $.name, repeat(seq($.Gap, $.name)), "]")),
+        choice($.name, seq("[", $.name, repeat(seq(choice($.Gap, $._space), $.name)), "]")),
         $.Gap,
         $._specTall,
       ),
@@ -346,42 +368,29 @@ module.exports = grammar({
         $.Gap,
         $._specTall,
         $.Gap,
-        choice($._lusTall, $.lustarTall),
-        repeat(seq($.Gap, $._lusTall)),
-        $.Gap,
+        optional(seq(choice($._lusTall, $.lustarTall), repeat(seq($.Gap, $._lusTall)), $.Gap)),
         $.coreTerminator,
       ),
     barcolTall: ($) => seq(alias("|:", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
-    barcenTall: ($) =>
-      seq(alias("|%", $.rune), $.Gap, $._lusTall, repeat(seq($.Gap, $._lusTall)), $.Gap, $.coreTerminator),
+    barcenTall: ($) => seq(alias("|%", $.rune), $.Gap, repeat(seq($._lusTall, $.Gap)), $.coreTerminator),
     bardotTall: ($) => seq(alias("|.", $.rune), $.Gap, $._hoonTall),
     barketTall: ($) =>
-      seq(
-        alias("|^", $.rune),
-        $.Gap,
-        $._hoonTall,
-        $.Gap,
-        $._lusTall,
-        repeat(seq($.Gap, $._lusTall)),
-        $.Gap,
-        $.coreTerminator,
-      ),
+      seq(alias("|^", $.rune), $.Gap, $._hoonTall, $.Gap, repeat(seq($._lusTall, $.Gap)), $.coreTerminator),
     barhepTall: ($) => seq(alias("|-", $.rune), $.Gap, $._hoonTall),
     barsigTall: ($) => seq(alias("|~", $.rune), $.Gap, $._specTall, $.Gap, $._hoonTall),
     bartarTall: ($) => seq(alias("|*", $.rune), $.Gap, $._specTall, $.Gap, $._hoonTall),
     bartisTall: ($) => seq(alias("|=", $.rune), $.Gap, $._specTall, $.Gap, $._hoonTall),
-    barpatTall: ($) =>
-      seq(alias("|@", $.rune), $.Gap, $._lusTall, repeat(seq($.Gap, $._lusTall)), $.Gap, $.coreTerminator),
+    barpatTall: ($) => seq(alias("|@", $.rune), $.Gap, repeat(seq($._lusTall, $.Gap)), $.coreTerminator),
     barwutTall: ($) => seq(alias("|?", $.rune), $.Gap, $._hoonTall),
     bucbarTall: ($) => seq(alias("$|", $.rune), $.Gap, $._specTall, $.Gap, $._hoonTall),
     buccabTall: ($) => seq(alias("$_", $.rune), $.Gap, $._hoonTall),
     buccenTall: ($) => seq(alias("$%", $.rune), $.Gap, repeat1(seq($._specTall, $.Gap)), $.seriesTerminator),
-    buccolTall: ($) => seq(alias(seq("$", ":"), $.rune), $.Gap, repeat1(seq($._specTall, $.Gap)), $.seriesTerminator),
+    buccolTall: ($) => seq(alias($._runeBuccol, $.rune), $.Gap, repeat1(seq($._specTall, $.Gap)), $.seriesTerminator),
     bucgalTall: ($) => seq(alias("$<", $.rune), $.Gap, $._specTall, $.Gap, $._specTall),
     bucgarTall: ($) => seq(alias("$>", $.rune), $.Gap, $._specTall, $.Gap, $._specTall),
     buchepTall: ($) => seq(alias("$-", $.rune), $.Gap, $._specTall, $.Gap, $._specTall),
     bucketTall: ($) => seq(alias("$^", $.rune), $.Gap, $._specTall, $.Gap, $._specTall),
-    buclusTall: ($) => seq(alias(seq("$", "+"), $.rune), $.Gap, $._studTall, $.Gap, $._specTall),
+    buclusTall: ($) => seq(alias($._runeBuclus, $.rune), $.Gap, $._studTall, $.Gap, $._specTall),
     bucpamTall: ($) => seq(alias("$&", $.rune), $.Gap, $._specTall, $.Gap, $._hoonTall),
     bucsigTall: ($) => seq(alias("$~", $.rune), $.Gap, $._hoonTall, $.Gap, $._specTall),
     bucpatTall: ($) => seq(alias("$@", $.rune), $.Gap, $._specTall, $.Gap, $._specTall),
@@ -398,12 +407,12 @@ module.exports = grammar({
       ),
     cencolTall: ($) =>
       seq(alias("%:", $.rune), $.Gap, $._hoonTall, $.Gap, repeat1(seq($._hoonTall, $.Gap)), $.seriesTerminator),
-    cendotTall: ($) => seq(alias(seq("%", "."), $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
+    cendotTall: ($) => seq(alias($._runeCendot, $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     cenhepTall: ($) => seq(alias("%-", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     cenketTall: ($) =>
       seq(alias("%^", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     cenlusTall: ($) => seq(alias("%+", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
-    censigTall: ($) => seq(alias(seq("%", "~"), $.rune), $.Gap, $._wingTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
+    censigTall: ($) => seq(alias($._runeCensig, $.rune), $.Gap, $._wingTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     centarTall: ($) =>
       seq(
         alias("%*", $.rune),
@@ -472,24 +481,115 @@ module.exports = grammar({
     kettisTall: ($) => seq(alias("^=", $.rune), $.Gap, $._skinTall, $.Gap, $._hoonTall),
     ketwutTall: ($) => seq(alias("^?", $.rune), $.Gap, $._hoonTall),
     // Sail, the XML syntax. An element ends with `;` (empty), with `: text` up to the end of the
-    // line, or with its attributes and children on the following lines, closed by `==`.
+    // line, with `:` and a wrapped node, or with its attributes and children on the following
+    // lines, closed by `==`. The lines of a `script` or `style` element are not interpolated.
     sailElement: ($) =>
       seq(
         alias(";", $.rune),
-        $.sailTag,
-        repeat(choice($.sailClass, $.sailId, $.sailHref, $.sailSrc)),
-        optional($.sailAttributes),
         choice(
-          token.immediate(";"),
-          seq(token.immediate(":"), repeat($._sailInline)),
-          seq($.Gap, repeat(seq($.sailTallAttribute, $.Gap)), repeat(seq($._sailChild, $.Gap)), $.seriesTerminator),
+          seq($._sailHead, choice($._sailTextTail, $._sailTallTail)),
+          seq($._sailRawHead, choice($._sailTextTail, $._sailRawTail)),
         ),
       ),
-    _sailChild: ($) => choice($.sailElement, $.sailText, $.miclusTall, $.mictarTall, $.micfasTall, $.mictisTall),
-    // A line of text among the children: `;` and two spaces.
-    sailText: ($) => prec.right(seq(alias(token(prec(1, ";  ")), $.rune), repeat($._sailInline))),
-    _sailInline: ($) => choice($.sailContent, $.interpolation),
-    sailContent: (_) => token.immediate(prec(2, /([^{\n\\]|\\.)+/)),
+    // An element that closes on its line is also a Hoon expression.
+    _sailWideForm: ($) => seq(alias(";", $.rune), $._sailInnerElement, $._sailWideTail),
+    _sailHead: ($) => seq($.sailTag, ...sailHeadRest($)),
+    _sailRawHead: ($) => seq(alias(token.immediate(choice("script", "style")), $.sailTag), ...sailHeadRest($)),
+    _sailWideTail: ($) => choice(token.immediate(";"), seq(token.immediate(":"), $._sailWrapped)),
+    _sailTextTail: ($) => seq(token.immediate(": "), optional($._sailLine)),
+    _sailTallTail: ($) =>
+      choice(
+        seq($.Gap, repeat(seq($.sailTallAttribute, $.Gap)), repeat(seq($._sailChild, $.Gap)), $.seriesTerminator),
+        // an empty element whose attributes are on their own lines
+        seq(repeat1(seq($.Gap, $.sailTallAttribute)), token.immediate(";")),
+      ),
+    _sailRawTail: ($) =>
+      seq(
+        $.Gap,
+        repeat(seq($.sailTallAttribute, $.Gap)),
+        repeat1(seq(choice($.sailRawLine, $._sailSplice), $.Gap)),
+        $.seriesTerminator,
+      ),
+    _sailSplice: ($) => choice($.michepTall, $.miccenTall, $.miclusTall, $.mictarTall),
+    sailRawLine: ($) => seq(alias(";", $.rune), optional(alias(token.immediate(/ [^\n]*/), $.sailContent))),
+    _sailChild: ($) =>
+      choice(
+        $.sailElement,
+        alias($._sailWideForm, $.sailElement),
+        $.sailText,
+        $.sailQuote,
+        $.sailParen,
+        $.michepTall,
+        $.miccenTall,
+        $.miclusTall,
+        $.mictarTall,
+        $.micfasTall,
+        $.mictisTall,
+        $.sailMarkdown,
+      ),
+    // Markdown among the children: `;>` and any line that is not Hoon. It is not parsed further.
+    sailMarkdown: ($) => choice(alias(";>", $.rune), token(prec(-1, /([^;=:\s]|:[^:\n]|=[^=\s])[^\n]*/))),
+    // A line of text among the children: `;` and two spaces. A bare `;` is a newline.
+    sailText: ($) =>
+      choice(prec.right(seq(alias(token(prec(1, /; +/)), $.rune), optional($._sailLine))), alias(";", $.rune)),
+    sailQuote: ($) => seq(alias(";", $.rune), $._sailQuoted),
+    sailParen: ($) => seq(alias(";", $.rune), $._sailParens),
+    michepTall: ($) => seq(alias(";-", $.rune), $.Gap, $._hoonTall),
+    miccenTall: ($) => seq(alias(";%", $.rune), $.Gap, $._hoonTall),
+
+    // The text of a line or of a quoted node, with its embedded Hoon.
+    _sailLine: ($) => repeat1(choice(alias($._sailLineText, $.sailContent), $.interpolation, $.sailEmbed)),
+    _sailLineText: ($) =>
+      prec.right(repeat1(choice(token.immediate(prec(2, /([^{\n\\;+*%-]|\\.)+/)), token.immediate(/[;+*%-]/)))),
+    _sailQuoted: ($) =>
+      choice(
+        seq(
+          token.immediate('"'),
+          repeat(choice(alias($._sailQuoteText, $.sailContent), $.interpolation, $.sailEmbed)),
+          token.immediate('"'),
+        ),
+        seq(
+          token.immediate('"""'),
+          repeat(choice(alias($._sailBlockText, $.sailContent), $.interpolation, $.sailEmbed)),
+          token.immediate('"""'),
+        ),
+      ),
+    _sailQuoteText: ($) =>
+      prec.right(repeat1(choice(token.immediate(prec(2, /([^{"\n\\;+*%-]|\\.)+/)), token.immediate(/[;+*%-]/)))),
+    _sailBlockText: ($) =>
+      prec.right(repeat1(choice(token.immediate(prec(2, /([^{"\\;+*%-]|\\.)+/)), token.immediate(/[;+*%-]|""?/)))),
+    // `;{b "bold"}` is an element, `-{a}`, `+{a}`, `*{a}` and `%{a}` splice Hoon.
+    sailEmbed: ($) =>
+      choice(
+        seq(
+          alias(token.immediate(prec(3, ";{")), $.rune),
+          alias($._sailInnerElement, $.sailElement),
+          repeat(seq(" ", $._sailInner)),
+          "}",
+        ),
+        seq(alias(token.immediate(prec(3, /[-+*%]\{/)), $.rune), $._hoonWide, "}"),
+      ),
+    _sailInnerElement: ($) => choice($._sailHead, $._sailRawHead),
+    _sailInner: ($) =>
+      choice(
+        alias($._sailInnerQuote, $.sailQuote),
+        alias($._sailParens, $.sailParen),
+        alias($._sailWrappedElement, $.sailElement),
+        seq(alias(token(/[-+*%]/), $.rune), $._hoonWide),
+      ),
+    _sailInnerQuote: ($) => $._sailQuoted,
+    _sailParens: ($) => seq(token.immediate("("), $._sailInner, repeat(seq(" ", $._sailInner)), ")"),
+    _sailWrappedElement: ($) => prec.right(seq($._sailInnerElement, optional($._sailWideTail))),
+    _sailWrapped: ($) =>
+      choice(
+        alias($._sailInnerQuote, $.sailQuote),
+        alias($._sailParens, $.sailParen),
+        alias($._sailWrappedElement, $.sailElement),
+        alias($._sailCord, $.tapeOrCord),
+      ),
+    // Only a cord stays a string here: a wrapped `"..."` is a quoted Sail node.
+    _sailCord: ($) => seq($._cordStart, repeat($.stringContent), $._stringEnd),
+
     sailTag: (_) => token.immediate(sailName),
     sailClass: (_) => token.immediate(seq(".", sailName)),
     sailId: (_) => token.immediate(seq("#", sailName)),
@@ -603,21 +703,21 @@ module.exports = grammar({
       seq(
         alias("?-", $.rune),
         $.Gap,
-        $._wingTall,
+        $._hoonTall,
         $.Gap,
         repeat1(seq($._specTall, $.Gap, $._valueTall, $.Gap)),
         $.seriesTerminator,
       ),
-    wutcolTall: ($) => seq(alias(seq("?", ":"), $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
+    wutcolTall: ($) => seq(alias($._runeWutcol, $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     wutdotTall: ($) => seq(alias("?.", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
-    wutketTall: ($) => seq(alias("?^", $.rune), $.Gap, $._wingTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
+    wutketTall: ($) => seq(alias("?^", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     wutgalTall: ($) => seq(alias("?<", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     wutgarTall: ($) => seq(alias("?>", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     wutlusTall: ($) =>
       seq(
         alias("?+", $.rune),
         $.Gap,
-        $._wingTall,
+        $._hoonTall,
         $.Gap,
         $._hoonTall,
         $.Gap,
@@ -625,9 +725,9 @@ module.exports = grammar({
         $.seriesTerminator,
       ),
     wutpamTall: ($) => seq(alias("?&", $.rune), $.Gap, repeat1(seq($._hoonTall, $.Gap)), $.seriesTerminator),
-    wutpatTall: ($) => seq(alias("?@", $.rune), $.Gap, $._wingTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
-    wutsigTall: ($) => seq(alias("?~", $.rune), $.Gap, $._wingTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
-    wuttisTall: ($) => seq(alias("?=", $.rune), $.Gap, $._specTall, $.Gap, $._wingTall),
+    wutpatTall: ($) => seq(alias("?@", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
+    wutsigTall: ($) => seq(alias("?~", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall, $.Gap, $._hoonTall),
+    wuttisTall: ($) => seq(alias("?=", $.rune), $.Gap, $._specTall, $.Gap, $._hoonTall),
     wutzapTall: ($) => seq(alias("?!", $.rune), $.Gap, $._hoonTall),
     zapcomTall: ($) => seq(alias("!,", $.rune), $.Gap, $._hoonTall, $.Gap, $._hoonTall),
     zapgarTall: ($) => seq(alias("!>", $.rune), $.Gap, $._hoonTall),
@@ -668,12 +768,12 @@ module.exports = grammar({
     bucbarWide: ($) => seq(alias("$|", $.rune), "(", $._specWide, $._space, $._hoonWide, ")"),
     buccabWide: ($) => seq(alias("$_", $.rune), "(", $._hoonWide, ")"),
     buccenWide: ($) => seq(alias("$%", $.rune), "(", $._specWide, repeat(seq($._space, $._specWide)), ")"),
-    buccolWide: ($) => seq(alias(seq("$", ":"), $.rune), "(", $._specWide, repeat(seq($._space, $._specWide)), ")"),
+    buccolWide: ($) => seq(alias($._runeBuccol, $.rune), "(", $._specWide, repeat(seq($._space, $._specWide)), ")"),
     bucgalWide: ($) => seq(alias("$<", $.rune), "(", $._specWide, $._space, $._specWide, ")"),
     bucgarWide: ($) => seq(alias("$>", $.rune), "(", $._specWide, $._space, $._specWide, ")"),
     buchepWide: ($) => seq(alias("$-", $.rune), "(", $._specWide, $._space, $._specWide, ")"),
     bucketWide: ($) => seq(alias("$^", $.rune), "(", $._specWide, $._space, $._specWide, ")"),
-    buclusWide: ($) => seq(alias(seq("$", "+"), $.rune), "(", $._studWide, $._space, $._specWide, ")"),
+    buclusWide: ($) => seq(alias($._runeBuclus, $.rune), "(", $._studWide, $._space, $._specWide, ")"),
     bucpamWide: ($) => seq(alias("$&", $.rune), "(", $._specWide, $._space, $._hoonWide, ")"),
     bucsigWide: ($) => seq(alias("$~", $.rune), "(", $._hoonWide, $._space, $._specWide, ")"),
     bucpatWide: ($) => seq(alias("$@", $.rune), "(", $._specWide, $._space, $._specWide, ")"),
@@ -692,7 +792,7 @@ module.exports = grammar({
         ")",
       ),
     cencolWide: ($) => seq(alias("%:", $.rune), "(", $._hoonWide, repeat1(seq($._space, $._hoonWide)), ")"),
-    cendotWide: ($) => seq(alias(seq("%", "."), $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
+    cendotWide: ($) => seq(alias($._runeCendot, $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
     cenhepWide: ($) => seq(alias("%-", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
     cenketWide: ($) =>
       seq(
@@ -709,7 +809,7 @@ module.exports = grammar({
       ),
     cenlusWide: ($) => seq(alias("%+", $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
     censigWide: ($) =>
-      seq(alias(seq("%", "~"), $.rune), "(", $._wingWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
+      seq(alias($._runeCensig, $.rune), "(", $._wingWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
     centarWide: ($) =>
       seq(
         alias("%*", $.rune),
@@ -885,7 +985,7 @@ module.exports = grammar({
       seq(
         alias("?-", $.rune),
         "(",
-        $._wingWide,
+        $._hoonWide,
         $._space,
         $._specWide,
         $._space,
@@ -894,16 +994,16 @@ module.exports = grammar({
         ")",
       ),
     wutcolWide: ($) =>
-      seq(alias(seq("?", ":"), $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
+      seq(alias($._runeWutcol, $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
     wutdotWide: ($) => seq(alias("?.", $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
-    wutketWide: ($) => seq(alias("?^", $.rune), "(", $._wingWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
+    wutketWide: ($) => seq(alias("?^", $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
     wutgalWide: ($) => seq(alias("?<", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
     wutgarWide: ($) => seq(alias("?>", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
     wutlusWide: ($) =>
       seq(
         alias("?+", $.rune),
         "(",
-        $._wingWide,
+        $._hoonWide,
         $._space,
         $._hoonWide,
         $._space,
@@ -914,9 +1014,9 @@ module.exports = grammar({
         ")",
       ),
     wutpamWide: ($) => seq(alias("?&", $.rune), "(", $._hoonWide, repeat(seq($._space, $._hoonWide)), ")"),
-    wutpatWide: ($) => seq(alias("?@", $.rune), "(", $._wingWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
-    wutsigWide: ($) => seq(alias("?~", $.rune), "(", $._wingWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
-    wuttisWide: ($) => seq(alias("?=", $.rune), "(", $._specWide, $._space, $._wingWide, ")"),
+    wutpatWide: ($) => seq(alias("?@", $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
+    wutsigWide: ($) => seq(alias("?~", $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
+    wuttisWide: ($) => seq(alias("?=", $.rune), "(", $._specWide, $._space, $._hoonWide, ")"),
     wutzapWide: ($) => seq(alias("?!", $.rune), "(", $._hoonWide, ")"),
     zapcomWide: ($) => seq(alias("!,", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
     zapgarWide: ($) => seq(alias("!>", $.rune), "(", $._hoonWide, ")"),
@@ -970,7 +1070,8 @@ module.exports = grammar({
 
     normalize: ($) => prec.left(2, seq("_", $._hoonWide)),
     wrapFace: ($) => seq($._skinWide, "=", $._hoonWide),
-    wrapFace2: ($) => seq("=", $._specWide),
+    // `=^state` is the face of a parent wing, not the `=^` rune.
+    wrapFace2: ($) => choice(seq("=", $._specWide), seq("=^", repeat("^"), $.name)),
     typeUnion: ($) => seq("?", "(", $._specWide, repeat(seq($._space, $._specWide)), ")"),
     gateCall: ($) => seq("(", $._hoonWide, repeat(seq($._space, $._hoonWide)), ")"),
     pullArmInDoor: ($) => seq("~(", $._wingWide, $._space, $._hoonWide, repeat1(seq($._space, $._hoonWide)), ")"),
@@ -978,26 +1079,46 @@ module.exports = grammar({
       seq(
         $._wingWide,
         "(",
-        $._wingWide,
+        choice($._wingWide, $.stripFace),
         $._space,
         $._hoonWide,
         repeat(seq(",", $._space, $._wingWide, $._space, $._hoonWide)),
         ")",
       ),
-    cell: ($) => seq(optional("~"), "[", $._hoonWide, repeat(seq($._space, $._hoonWide)), "]", optional("~")),
+    // Wide, or tall: `[`, one space, items a gap apart and a gap before `]`.
+    cell: ($) =>
+      seq(
+        optional("~"),
+        "[",
+        choice(seq($._hoonWide, repeat(seq($._space, $._hoonWide))), seq($._space, repeat1(seq($._hoonTall, $.Gap)))),
+        "]",
+        optional("~"),
+      ),
     increment: ($) => seq("+", "(", $._hoonWide, ")"),
     equality: ($) => prec(1, seq("=", "(", $._hoonWide, $._space, $._hoonWide, ")")),
     typeCast: ($) => seq("`", $._specWide, "`", $._hoonWide), //`specWide`hoonWide
     nullList: ($) => prec(1, seq("`", $._hoonWide)),
     bunt: ($) => prec(1, seq("*", $._specWide)),
-    factoryGate: ($) => prec(1, seq(",", $._specWide)),
+    // `,.+<` is the gate of a wing of the current subject.
+    factoryGate: ($) =>
+      prec(
+        1,
+        choice(
+          seq(",", choice($._specWide, $.lark, $.resolveWingWithChanges)),
+          seq(",.", choice($.wingPath, $.lark, $.name)),
+        ),
+      ),
     twoArgstoN: ($) => seq(":(", $._hoonWide, repeat1(seq($._space, $._hoonWide)), ")"),
     composeExpressions: ($) => prec(3, seq($._hoonWide, repeat1(seq(":", $._hoonWide)))),
     logicalOr: ($) => seq("|(", $._hoonWide, repeat(seq($._space, $._hoonWide)), ")"),
     logicalAnd: ($) => seq("&(", $._hoonWide, repeat(seq($._space, $._hoonWide)), ")"),
-    logicalNot: ($) => prec.left(2, seq("!", $._hoonWide)),
+    logicalNot: ($) => prec.left(2, choice(seq("!", $._hoonWide), alias($._notScry, $.dotketWide))),
+    // `!.^(...)` is the negation of a scry, not the `!.` rune.
+    _notScry: ($) => seq(alias("!.^", $.rune), "(", $._specWide, repeat1(seq($._space, $._hoonWide)), ")"),
     addCell: ($) => seq(choice($.name, $.boolean, $.number), choice("+", "/"), $._hoonWide),
-    appendCell: ($) => prec(3, seq($._hoonWide, repeat1(seq("^", $._hoonWide)))),
+    // The scanner reads the `^` of `a^~b`, which would otherwise lex as the `^~` rune.
+    appendCell: ($) =>
+      prec(3, seq($._hoonWide, repeat1(seq(choice("^", alias($._caretBeforeNull, "^")), $._hoonWide)))),
     tank: ($) => seq(">", $._hoonWide, repeat(seq($._space, $._hoonWide)), "<"),
     tankTape: ($) => seq("<", $._hoonWide, repeat(seq($._space, $._hoonWide)), ">"),
     parent: ($) => seq(repeat1("^"), $.name),
@@ -1024,7 +1145,7 @@ module.exports = grammar({
         $.phonemic,
       ),
 
-    lineComment: ($) => seq(optional(" "), "::", /[^\n]*/),
+    lineComment: (_) => token(seq(optional(" "), "::", /[^\n]*/)),
     name: ($) => choice("$", /[a-zA-Z][a-zA-Z0-9-]*/),
     number: ($) =>
       prec.right(
@@ -1041,36 +1162,34 @@ module.exports = grammar({
               seq(/0w[0-9a-zA-Z-~]{1,5}/, repeat(seq(".", optional($.Gap), /[0-9a-zA-Z-~]{5}/))), //@uw
             ),
           ),
-          seq(".", optional(choice("~", "~~", "~~~")), /[0-9]+(.[0-9]+)?/), //@rh,@rs,@rd,@rq
+          /\.~{0,3}-?(inf|nan|[0-9]+(\.[0-9]+)?(e-?[0-9]+)?)/, //@rh,@rs,@rd,@rq
         ),
       ),
-    ipAddress: ($) =>
-      seq(
-        ".",
+    ipAddress: (_) =>
+      token(
         choice(
-          /[0-9]{1,4}(\.[0-9]{1,4}){3}/, //@if
-          /[0-9a-f]{1,4}(\.[0-9a-f]{1,4}){7}/, //@is
+          /\.[0-9]{1,3}(\.[0-9]{1,3}){3}/, //@if
+          /\.[0-9a-f]{1,4}(\.[0-9a-f]{1,4}){7}/, //@is
         ),
       ),
     bitcoinAddress: ($) => seq("0c", /[13][a-km-zA-HJ-NP-Z1-9]{25,34}/), //@p
-    phonemic: ($) =>
-      seq(
-        optional("."),
-        "~",
-        /[bcdfghjklmnpqrstvwxz][aeiou][bcdfghjklmnpqrstvwxz][bcdfghjklmnpqrstvwxz][aeiouy][bcdfghjklmnpqrstvwxz](-[bcdfghjklmnpqrstvwxz][aeiou][bcdfghjklmnpqrstvwxz][bcdfghjklmnpqrstvwxz][aeiouy][bcdfghjklmnpqrstvwxz]){0,3}/,
-      ), //@q
+    // A galaxy (`~zod`), or words of two syllables joined into stars, planets, moons and comets.
+    phonemic: (_) => token(/\.?~([a-z]{3}|[a-z]{6})(--?(\n *)?[a-z]{6})*/), //@p and @q
     unicode: ($) => seq("~-~", /(\w|\.)+/),
     boolean: ($) => choice("&", "|", ".y", ".n"),
-    mold: ($) => choice("?", "^", "~", "*"),
+    // `$~` is the null constant. `~` before a tank's closing `>` comes from the scanner, so that
+    // `<a ~>` does not lex the `~>` rune.
+    mold: ($) => choice("?", "^", "~", "*", "$~", alias($._nullBeforeClose, "~")),
+    // A constant, or `%` alone for the current path.
     term: ($) =>
-      choice(
-        seq(
-          "%",
+      seq(
+        "%",
+        optional(
           choice(
             $.name,
             $.number,
             $.date,
-            seq("'", /[^\n']*/, "'"),
+            /'([^\n'\\]|\\.)*'/,
             $.knot,
             "~",
             $.ipAddress,
@@ -1087,7 +1206,7 @@ module.exports = grammar({
     fullContext: ($) => ".",
     stripFace: ($) => ",",
     lark: ($) => choice("+", "-", /(([-+][<>])+)|([-+]([<>][-+])+)/),
-    knot: ($) => seq("~.", /[0-9a-zA-Z~_.-]*/),
+    knot: (_) => /~[.~][0-9a-zA-Z~_.-]*/, // `~.name` and the escaped text `~~name`
     string: ($) => choice($.tapeOrCord, $.knot),
     date: ($) =>
       seq(
@@ -1108,50 +1227,79 @@ module.exports = grammar({
       ),
     path: ($) =>
       seq(
-        optional("%"),
+        optional(choice("%", "#")),
         choice(
           "/",
-          repeat1(seq(repeat1("/"), choice($.name, $.cell, $.gateCall, $.number, $.tapeOrCord, $.knot, $.date))),
+          // `/~`, `/=` and `/$` are also runes, so a path that starts that way has a longer token.
+          seq(
+            choice(
+              seq(repeat1("/"), $._pathSegment),
+              alias(token(/\/~([a-z]{3}|[a-z]{6})(--?[a-z]{6})*/), $.phonemic),
+              seq("/$/", repeat("/"), $._pathSegment),
+              token(/\/=([a-z][a-z0-9-]*)?=/),
+            ),
+            repeat(seq(repeat1("/"), $._pathSegment)),
+          ),
         ),
       ),
+    // `#/a/x=@ud` in a type position
+    _pithPattern: ($) => seq("#", repeat1(seq(repeat1("/"), $._pathSegment))),
+    _pathSegment: ($) =>
+      choice(
+        token(/=([a-z][a-z0-9-]*)?=?/), // `=desk=` keeps the part of the current path
+        $.name,
+        $.cell,
+        $.gateCall,
+        $.number,
+        $.tapeOrCord,
+        $.knot,
+        $.date,
+        $.phonemic,
+        alias("~", $.mold),
+        // the typed slots of a path pattern: `/@p`, `/x=@ud`
+        $.aura,
+        alias($._pathFace, $.wrapFace),
+      ),
+    _pathFace: ($) => seq($.name, "=", $.aura),
     seriesTerminator: ($) => "==",
     coreTerminator: ($) => "--",
 
     _tapeOrCord: ($) => seq($._stringStart, repeat(choice($.interpolation, $.stringContent)), $._stringEnd),
-    tapeOrCord: ($) => seq($._tapeOrCord, optional(repeat(seq(".", $._tapeOrCord)))),
+    tapeOrCord: ($) => seq($._tapeOrCord, optional(repeat(seq(".", optional($.Gap), $._tapeOrCord)))),
     interpolation: ($) => seq("{", $._hoonWide, "}"),
   },
   extras: ($) => [$.lineComment],
   conflicts: ($) => [
+    [$._specFace, $.wrapFace2],
+    [$._specFace, $._skinWide],
+    [$._runeBuccol, $.name],
+    [$._runeWutcol, $.mold],
+    [$._runeBuclus, $.name],
+    [$._sailTallTail],
+    [$._pathSegment, $._pathFace],
+    [$.mold, $.bucsigTall],
+    [$.mold, $.bucsigWide],
+    [$._specWide, $._wingWide],
     [$.mold, $.parent],
-    [$.buclusTall, $.buclusWide, $.name],
     [$._specWide, $._value],
     [$._irregularForms, $._specWide],
     [$._wingWide, $._value],
     [$._irregularForms, $._wingWide],
     [$._runeWide, $._specWide],
-    [$.wutcolTall, $.wutcolWide, $.mold],
-    [$._value, $.mold, $._wingWide],
     [$.lustarTall],
-    [$._specWide, $._skinWide],
-    [$._skinWide],
-    [$.buccolTall, $.buccolWide, $.name],
     [$._skinWide, $._irregularForms],
-    [$._skinWide, $._value, $._specWide],
-    [$.buccolWide, $.name],
-    [$.buclusWide, $.name],
-    [$.wutcolWide, $.mold],
-    [$._skinWide, $._value],
     [$.increment, $.lark],
-    [$.wrapFace2, $._specWide],
-    [$._specWide, $.factoryGate],
     [$._runeWide, $._wingWide],
     [$.path],
-    [$.censigTall, $.term],
-    [$.censigWide, $.term],
+    [$._runeCensig, $.term],
     [$.typeUnion, $.mold],
-    [$._termWide, $.wingPath],
-    [$.wingPath],
   ],
-  externals: ($) => [$.indent, $._stringStart, $.stringContent, $._stringEnd],
+  externals: ($) => [
+    $._stringStart,
+    $.stringContent,
+    $._stringEnd,
+    $._nullBeforeClose,
+    $._caretBeforeNull,
+    $._cordStart,
+  ],
 });

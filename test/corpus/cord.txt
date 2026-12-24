@@ -33,7 +33,7 @@ two
 ---
 
 (source_file
-    (string (tapeOrCord (stringContent) (stringContent)))
+    (string (tapeOrCord (stringContent)))
     (Gap)
     (string (tapeOrCord (stringContent)))
 )

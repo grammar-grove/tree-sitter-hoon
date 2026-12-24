@@ -50,7 +50,7 @@ interpolated tape
     (Gap)
     (string (tapeOrCord
         (interpolation
-            (wutcolWide (rune) (rune) (name) (string (tapeOrCord (stringContent))) (string (tapeOrCord (stringContent))))
+            (wutcolWide (rune) (name) (string (tapeOrCord (stringContent))) (string (tapeOrCord (stringContent))))
         )
         (stringContent)
         (interpolation
@@ -98,3 +98,10 @@ two
     (Gap)
     (string (tapeOrCord (stringContent)))
 )
+
+==================
+unterminated tape
+:error
+==================
+"a{b
+---

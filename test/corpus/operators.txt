@@ -1,0 +1,108 @@
+==================
+a null tail after a caret
+==================
+[a^~ b^~zod <c^~> <d ~>]
+---
+
+(source_file
+  (cell
+    (appendCell
+      (name)
+      (mold))
+    (appendCell
+      (name)
+      (phonemic))
+    (tankTape
+      (appendCell
+        (name)
+        (mold)))
+    (tankTape
+      (name)
+      (mold))))
+
+==================
+negated scry
+==================
+!.^(? %cu a)
+---
+
+(source_file
+  (logicalNot
+    (dotketWide
+      (rune)
+      (mold)
+      (term
+        (name))
+      (name))))
+
+==================
+priority marker before a cord
+==================
+~&  >  'a'
+b
+---
+
+(source_file
+  (sigpamTall
+    (rune)
+    (Gap)
+    (Gap)
+    (string
+      (tapeOrCord
+        (stringContent)))
+    (Gap)
+    (name)))
+
+==================
+constant null sigil
+==================
+%+  a  %~
+(b c)
+---
+
+(source_file
+  (cenlusTall
+    (rune)
+    (Gap)
+    (name)
+    (Gap)
+    (term)
+    (Gap)
+    (gateCall
+      (name)
+      (name))))
+
+==================
+a tank closing on a null, then a constant, and a caret at the end of a line
+==================
+=/  x  [<a ~> %b c^~]
+x
+---
+
+(source_file
+  (tisfasTall
+    (rune)
+    (Gap)
+    (name)
+    (Gap)
+    (cell
+      (tankTape (name) (mold))
+      (term (name))
+      (appendCell (name) (mold)))
+    (Gap)
+    (name)))
+
+==================
+a cell in tall form
+==================
+[ %a
+  b
+]
+---
+
+(source_file
+  (cell
+    (term (name))
+    (Gap)
+    (name)
+    (Gap)))

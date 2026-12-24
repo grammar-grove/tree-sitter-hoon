@@ -31,3 +31,220 @@ sail elements
       (mictarTall (rune) (Gap) (name)) (Gap)
       (seriesTerminator)) (Gap)
     (seriesTerminator)))
+
+==================
+sail quoted text and lists
+==================
+;div
+  ;"a {b} c"
+  ;"""
+  many "x" lines {d}
+  """
+  ;=  ;br;
+  ==
+==
+---
+
+(source_file
+  (sailElement
+    (rune)
+    (sailTag)
+    (Gap)
+    (sailQuote
+      (rune)
+      (sailContent)
+      (interpolation
+        (name))
+      (sailContent))
+    (Gap)
+    (sailQuote
+      (rune)
+      (sailContent)
+      (interpolation
+        (name))
+      (sailContent))
+    (Gap)
+    (mictisTall
+      (rune)
+      (Gap)
+      (sailElement
+        (rune)
+        (sailTag))
+      (Gap)
+      (seriesTerminator))
+    (Gap)
+    (seriesTerminator)))
+
+==================
+sail inline tags and splices
+==================
+;p: a ;{b.c "bold"} -{d} +{e} *{f} %{g} - end
+---
+
+(source_file
+  (sailElement
+    (rune)
+    (sailTag)
+    (sailContent)
+    (sailEmbed
+      (rune)
+      (sailElement
+        (sailTag)
+        (sailClass))
+      (sailQuote
+        (sailContent)))
+    (sailContent)
+    (sailEmbed
+      (rune)
+      (name))
+    (sailContent)
+    (sailEmbed
+      (rune)
+      (name))
+    (sailContent)
+    (sailEmbed
+      (rune)
+      (name))
+    (sailContent)
+    (sailEmbed
+      (rune)
+      (name))
+    (sailContent)))
+
+==================
+sail wrapped children
+==================
+~[;p:"x" ;h1:code:'y' ;p:(em "a" b;) ;br; ;"c"]
+---
+
+(source_file
+  (cell
+    (sailElement
+      (rune)
+      (sailTag)
+      (sailQuote
+        (sailContent)))
+    (sailElement
+      (rune)
+      (sailTag)
+      (sailElement
+        (sailTag)
+        (tapeOrCord
+          (stringContent))))
+    (sailElement
+      (rune)
+      (sailTag)
+      (sailParen
+        (sailElement
+          (sailTag))
+        (sailQuote
+          (sailContent))
+        (sailElement
+          (sailTag))))
+    (sailElement
+      (rune)
+      (sailTag))
+    (sailQuote
+      (rune)
+      (sailContent))))
+
+==================
+sail script and style lines
+==================
+;style
+  ;  a { b: c }
+  ;
+  ;-  d
+==
+---
+
+(source_file
+  (sailElement
+    (rune)
+    (sailTag)
+    (Gap)
+    (sailRawLine
+      (rune)
+      (sailContent))
+    (Gap)
+    (sailRawLine
+      (rune))
+    (Gap)
+    (michepTall
+      (rune)
+      (Gap)
+      (name))
+    (Gap)
+    (seriesTerminator)))
+
+==================
+sail markdown, spliced tapes and newlines
+==================
+;div
+  Plain *text*
+  ;>
+  # Head
+  ;
+  ; one space
+  ;-  a
+  ;%  b
+==
+---
+
+(source_file
+  (sailElement
+    (rune)
+    (sailTag)
+    (Gap)
+    (sailMarkdown)
+    (Gap)
+    (sailMarkdown
+      (rune))
+    (Gap)
+    (sailMarkdown)
+    (Gap)
+    (sailText
+      (rune))
+    (Gap)
+    (sailText
+      (rune)
+      (sailContent))
+    (Gap)
+    (michepTall
+      (rune)
+      (Gap)
+      (name))
+    (Gap)
+    (miccenTall
+      (rune)
+      (Gap)
+      (name))
+    (Gap)
+    (seriesTerminator)))
+
+==================
+sail empty element with tall attributes
+==================
+;input
+  =type  "a"
+  =name  "b";
+---
+
+(source_file
+  (sailElement
+    (rune)
+    (sailTag)
+    (Gap)
+    (sailTallAttribute
+      (sailAttributeName)
+      (Gap)
+      (string
+        (tapeOrCord
+          (stringContent))))
+    (Gap)
+    (sailTallAttribute
+      (sailAttributeName)
+      (Gap)
+      (string
+        (tapeOrCord
+          (stringContent))))))

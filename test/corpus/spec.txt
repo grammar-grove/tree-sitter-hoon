@@ -1,0 +1,110 @@
+==================
+mold builder sample with single spaces
+==================
+|$  [a b]
+[a b]
+---
+
+(source_file
+  (barbucTall
+    (rune)
+    (Gap)
+    (name)
+    (name)
+    (Gap)
+    (name)
+    (name)))
+
+==================
+a named face is one node
+==================
+=/  a=@ud  5
+a
+---
+
+(source_file
+  (tisfasTall
+    (rune)
+    (Gap)
+    (wrapFace
+      (name)
+      (aura))
+    (Gap)
+    (number)
+    (Gap)
+    (name)))
+
+==================
+a parent face
+==================
+[=a =^state]
+---
+
+(source_file
+  (cell
+    (wrapFace2
+      (name))
+    (wrapFace2
+      (name))))
+
+==================
+a wing as a mold
+==================
+|=  [a=point.ecc b=pact:pact:ames]
+a
+---
+
+(source_file
+  (bartisTall
+    (rune)
+    (Gap)
+    (wrapFace
+      (name)
+      (wingPath
+        (name)
+        (name)))
+    (wrapFace
+      (name)
+      (name)
+      (name)
+      (name))
+    (Gap)
+    (name)))
+
+==================
+a crash as a case of a union
+==================
+$%  !!
+==
+---
+
+(source_file
+  (buccenTall
+    (rune)
+    (Gap)
+    (zapzap
+      (rune))
+    (Gap)
+    (seriesTerminator)))
+
+==================
+factory of a wing
+==================
+~[,+<- ,.+>.sig ,-.a(b c)]
+---
+
+(source_file
+  (cell
+    (factoryGate
+      (lark))
+    (factoryGate
+      (wingPath
+        (lark)
+        (name)))
+    (factoryGate
+      (resolveWingWithChanges
+        (wingPath
+          (lark)
+          (name))
+        (name)
+        (name)))))

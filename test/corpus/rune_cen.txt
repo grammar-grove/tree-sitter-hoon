@@ -70,7 +70,7 @@ cendot_tall
 ---
 
 (source_file
-    (cendotTall (rune) (rune) (Gap) (name) (Gap) (name))
+    (cendotTall (rune) (Gap) (name) (Gap) (name))
 )
 
 ==================
@@ -80,7 +80,7 @@ cendot_wide
 ---
 
 (source_file
-    (cendotWide (rune) (rune) (name) (name))
+    (cendotWide (rune) (name) (name))
 )
 
 ==================
@@ -159,7 +159,7 @@ censig_tall
 ---
 
 (source_file
-    (censigTall (rune) (rune) (Gap)
+    (censigTall (rune) (Gap)
         (name) (Gap) 
         (name) (Gap) 
         (name)
@@ -173,7 +173,7 @@ censig_wide
 ---
 
 (source_file
-    (censigWide (rune) (rune) (name) (name) (name))
+    (censigWide (rune) (name) (name) (name))
 )
 
 

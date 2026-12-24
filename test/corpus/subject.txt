@@ -1,0 +1,67 @@
+==================
+an expression as the subject of a branch
+==================
+?~  =(1 n)  a
+b
+---
+
+(source_file
+  (wutsigTall
+    (rune)
+    (Gap)
+    (equality
+      (number)
+      (name))
+    (Gap)
+    (name)
+    (Gap)
+    (name)))
+
+==================
+a scry mold as the subject of a switch
+==================
+?-  !<(?(%a %b) v)
+  %a  c
+  %b  d
+==
+---
+
+(source_file
+  (wuthepTall
+    (rune)
+    (Gap)
+    (zapgalWide
+      (rune)
+      (typeUnion
+        (term
+          (name))
+        (term
+          (name)))
+      (name))
+    (Gap)
+    (term
+      (name))
+    (Gap)
+    (name)
+    (Gap)
+    (term
+      (name))
+    (Gap)
+    (name)
+    (Gap)
+    (seriesTerminator)))
+
+==================
+an expression tested against a mold
+==================
+?=(^ ;;(a b))
+---
+
+(source_file
+  (wuttisWide
+    (rune)
+    (mold)
+    (micmicWide
+      (rune)
+      (name)
+      (name))))

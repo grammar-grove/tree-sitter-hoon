@@ -1,0 +1,65 @@
+==================
+ship segments
+==================
+~[/~zod/a /a/~bud/1]
+---
+
+(source_file
+  (cell
+    (path
+      (phonemic)
+      (name))
+    (path
+      (name)
+      (phonemic)
+      (number))))
+
+==================
+dollar, double slash and null segments
+==================
+~[/a/$ /a//(b c)/~ /$//a]
+---
+
+(source_file
+  (cell
+    (path
+      (name)
+      (name))
+    (path
+      (name)
+      (gateCall
+        (name)
+        (name))
+      (mold))
+    (path
+      (name))))
+
+==================
+the current path with replaced parts
+==================
+~[/=base=/a %/=foo=/b/=]
+---
+
+(source_file
+  (cell
+    (path
+      (name))
+    (path
+      (name))))
+
+==================
+a path pattern in a type position
+==================
+?=(#/a/x=@ud/@p b)
+---
+
+(source_file
+  (wuttisWide
+    (rune)
+    (path
+      (name)
+      (wrapFace
+        (name)
+        (aura))
+      (aura))
+    (name)))

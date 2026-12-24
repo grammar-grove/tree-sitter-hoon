@@ -10,9 +10,10 @@ A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Hoon, ma
 Imported with its history from [urbit-pilled/tree-sitter-hoon](https://github.com/urbit-pilled/tree-sitter-hoon). Upstream changes are
 merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-## Limits
+## Sail Markdown
 
-Of Sail, inline tags (`;{b "bold"}`) and quoted text nodes (`;"text"`) are not parsed.
+A `;>` marker and the lines among an element's children that are not Sail are Markdown (Udon). Each such line is one
+`sailMarkdown` node; the Markdown inside it is not parsed.
 
 ## Use
 

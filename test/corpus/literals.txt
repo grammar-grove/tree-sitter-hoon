@@ -1,0 +1,124 @@
+==================
+ships of every rank
+==================
+~[~zod ~marzod ~sampel-palnet ~doznec-sampel-palnet .~nec-marbud ~sampel-palnet--dozzod-dozzod]
+---
+
+(source_file
+  (cell
+    (phonemic)
+    (phonemic)
+    (phonemic)
+    (phonemic)
+    (phonemic)
+    (phonemic)))
+
+==================
+a long atom continued on the next line
+==================
+.~wacfus-dabpex-
+  danted-mosfep
+---
+
+(source_file
+  (phonemic))
+
+==================
+escapes in cords
+==================
+~['\0a' 'a\'b' '\\' '\0a\0a']
+---
+
+(source_file
+  (cell
+    (string
+      (tapeOrCord
+        (stringContent)))
+    (string
+      (tapeOrCord
+        (stringContent)))
+    (string
+      (tapeOrCord
+        (stringContent)))
+    (string
+      (tapeOrCord
+        (stringContent)))))
+
+==================
+floats and addresses
+==================
+[.1 .-1.5e-3 .inf .~~1 .192.168.1.1 [.1 .2]]
+---
+
+(source_file
+  (cell
+    (number)
+    (number)
+    (number)
+    (number)
+    (ipAddress)
+    (cell
+      (number)
+      (number))))
+
+==================
+the current path and constants
+==================
+[%a %'b c' % $~]
+---
+
+(source_file
+  (cell
+    (term
+      (name))
+    (term)
+    (term)
+    (mold)))
+
+==================
+knots and escaped text
+==================
+~[~. ~.ab ~~a.b]
+---
+
+(source_file
+  (cell
+    (string
+      (knot))
+    (string
+      (knot))
+    (string
+      (knot))))
+
+==================
+a tape continued after a dot
+==================
+"a".
+"b"
+---
+
+(source_file
+  (string
+    (tapeOrCord
+      (stringContent)
+      (Gap)
+      (stringContent))))
+
+==================
+trailing space after an empty comment
+==================
+|-  a
+:: x
+:: 
+:: y
+---
+
+(source_file
+  (barhepTall
+    (rune)
+    (Gap)
+    (name))
+  (Gap
+    (lineComment)
+    (lineComment))
+  (lineComment))

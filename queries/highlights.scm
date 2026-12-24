@@ -36,3 +36,4 @@
 (sailClass) @attribute
 (sailId) @attribute
 (sailContent) @string
+(sailMarkdown) @string

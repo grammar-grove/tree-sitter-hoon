@@ -1,377 +1,176 @@
-#include <assert.h>
-#include <stdint.h>
-#include <stdio.h>
 #include <string.h>
+#include <tree_sitter/alloc.h>
 #include <tree_sitter/parser.h>
 
-#define MAX(a, b) ((a) > (b) ? (a) : (b))
-
-#define VEC_RESIZE(vec, _cap)                                                  \
-    void *tmp = realloc((vec).data, (_cap) * sizeof((vec).data[0]));           \
-    assert(tmp != NULL);                                                       \
-    (vec).data = tmp;                                                          \
-    (vec).cap = (_cap);
-
-#define VEC_GROW(vec, _cap)                                                    \
-    if ((vec).cap < (_cap)) {                                                  \
-        VEC_RESIZE((vec), (_cap));                                             \
-    }
-
-#define VEC_PUSH(vec, el)                                                      \
-    if ((vec).cap == (vec).len) {                                              \
-        VEC_RESIZE((vec), MAX(16, (vec).len * 2));                             \
-    }                                                                          \
-    (vec).data[(vec).len++] = (el);
-
-#define VEC_POP(vec) (vec).len--;
-
-#define VEC_NEW                                                                \
-    { .len = 0, .cap = 0, .data = NULL }
-
-#define VEC_BACK(vec) ((vec).data[(vec).len - 1])
-
-#define VEC_FREE(vec)                                                          \
-    {                                                                          \
-        if ((vec).data != NULL)                                                \
-            free((vec).data);                                                  \
-    }
-
-#define VEC_CLEAR(vec) (vec).len = 0;
-
-// enum TokenType {
-//     NEWLINE,
-//     INDENT,
-//     DEDENT,
-//     STRING_START,
-//     STRING_CONTENT,
-//     STRING_END,
-//     COMMENT,
-//     CLOSE_PAREN,
-//     CLOSE_BRACKET,
-//     CLOSE_BRACE,
-// };
+// The scanner reads cords (`'...'`, `'''...'''`) and tapes (`"..."`, `"""..."""`). It consumes no
+// whitespace: the grammar's `Gap` and spaces are significant.
 
 enum TokenType {
-    INDENT,
     STRING_START,
     STRING_CONTENT,
     STRING_END,
+    NULL_BEFORE_CLOSE,
+    CARET_BEFORE_NULL,
+    CORD_START,
 };
 
-typedef enum {
-    SingleQuote = 1 << 0,
-    DoubleQuote = 1 << 1,
-    Triple = 1 << 2,
-} Flags;
+enum {
+    DOUBLE_QUOTE = 1,
+    TRIPLE = 2,
+};
 
+// Open strings, innermost last. A tape nests another one through `{...}` interpolation, and the
+// whole stack must fit the serialization buffer.
 typedef struct {
-    char flags;
-} Delimiter;
-
-static inline Delimiter new_delimiter() { return (Delimiter){0}; }
-
-static inline bool is_triple(Delimiter *delimiter) {
-    return delimiter->flags & Triple;
-}
-
-static inline int32_t end_character(Delimiter *delimiter) {
-    if (delimiter->flags & SingleQuote) {
-        return '\'';
-    }
-    if (delimiter->flags & DoubleQuote) {
-        return '"';
-    }
-    return 0;
-}
-
-static inline void set_triple(Delimiter *delimiter) {
-    delimiter->flags |= Triple;
-}
-
-static inline void set_end_character(Delimiter *delimiter, int32_t character) {
-    switch (character) {
-        case '\'':
-            delimiter->flags |= SingleQuote;
-            break;
-        case '"':
-            delimiter->flags |= DoubleQuote;
-            break;
-        default:
-            assert(false);
-    }
-}
-
-typedef struct {
-    uint32_t len;
-    uint32_t cap;
-    uint16_t *data;
-} indent_vec;
-
-static indent_vec indent_vec_new() {
-    indent_vec vec = VEC_NEW;
-    vec.data = calloc(1, sizeof(uint16_t));
-    vec.cap = 1;
-    return vec;
-}
-
-typedef struct {
-    uint32_t len;
-    uint32_t cap;
-    Delimiter *data;
-} delimiter_vec;
-
-static delimiter_vec delimiter_vec_new() {
-    delimiter_vec vec = VEC_NEW;
-    vec.data = calloc(1, sizeof(Delimiter));
-    vec.cap = 1;
-    return vec;
-}
-
-typedef struct {
-    indent_vec indents;
-    delimiter_vec delimiters;
+    uint16_t len;
+    uint8_t delimiters[TREE_SITTER_SERIALIZATION_BUFFER_SIZE];
 } Scanner;
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
 
-static inline void skip(TSLexer *lexer) { lexer->advance(lexer, true); }
-
-bool tree_sitter_hoon_external_scanner_scan(void *payload, TSLexer *lexer,
-                                              const bool *valid_symbols) {
-    Scanner *scanner = (Scanner *)payload;
-
-    // bool error_recovery_mode =
-        // valid_symbols[STRING_CONTENT] && valid_symbols[INDENT];
-
-    if (valid_symbols[STRING_CONTENT] && scanner->delimiters.len > 0) {
-        Delimiter delimiter = VEC_BACK(scanner->delimiters);
-        int32_t end_char = end_character(&delimiter);
-        bool has_content = false;
-        while (lexer->lookahead) {
-            if ((lexer->lookahead == '{') && delimiter.flags & DoubleQuote) {
-                lexer->mark_end(lexer);
-                lexer->result_symbol = STRING_CONTENT;
-                return has_content;
-            }
-            if (lexer->lookahead == '\\') {
-                lexer->advance(lexer, false);
-                if (lexer->lookahead == end_character(&delimiter) ||
-                    lexer->lookahead == '\\' || lexer->lookahead == '{' || lexer->lookahead == '}') {
-                    lexer->advance(lexer, false);
-                }
-                if(delimiter.flags & DoubleQuote){
-                    continue;
-                }
-                if(delimiter.flags & SingleQuote){
-                    lexer->mark_end(lexer);
-                    lexer->result_symbol = STRING_CONTENT;
-                    return has_content;
-                }
-            } else if (lexer->lookahead == end_char) {
-                if (is_triple(&delimiter)) {
-                    lexer->mark_end(lexer);
-                    lexer->advance(lexer, false);
-                    if (lexer->lookahead == end_char) {
-                        lexer->advance(lexer, false);
-                        if (lexer->lookahead == end_char) {
-                            if (has_content) {
-                                lexer->result_symbol = STRING_CONTENT;
-                            } else {
-                                lexer->advance(lexer, false);
-                                lexer->mark_end(lexer);
-                                VEC_POP(scanner->delimiters);
-                                lexer->result_symbol = STRING_END;
-                            }
-                            return true;
-                        }
-                        lexer->mark_end(lexer);
-                        lexer->result_symbol = STRING_CONTENT;
-                        return true;
-                    }
-                    lexer->mark_end(lexer);
-                    lexer->result_symbol = STRING_CONTENT;
-                    return true;
-                }
-                if (has_content) {
-                    lexer->result_symbol = STRING_CONTENT;
-                } else {
-                    lexer->advance(lexer, false);
-                    VEC_POP(scanner->delimiters);
-                    lexer->result_symbol = STRING_END;
-                }
-                lexer->mark_end(lexer);
-                return true;
-
-            } else if (lexer->lookahead == '\n' && has_content &&
-                       !is_triple(&delimiter)) {
-                return false;
-            }
-            advance(lexer);
-            has_content = true;
-        }
+static bool scan_start(Scanner *scanner, TSLexer *lexer, const bool *valid_symbols) {
+    int32_t quote = lexer->lookahead;
+    bool wanted = valid_symbols[STRING_START] ? quote == '\'' || quote == '"' : quote == '\'';
+    if (!wanted || scanner->len >= sizeof(scanner->delimiters)) {
+        return false;
     }
-
+    uint8_t delimiter = quote == '"' ? DOUBLE_QUOTE : 0;
+    advance(lexer);
     lexer->mark_end(lexer);
+    if (lexer->lookahead == quote) {
+        advance(lexer);
+        if (lexer->lookahead == quote) {
+            advance(lexer);
+            lexer->mark_end(lexer);
+            delimiter |= TRIPLE;
+        }
+    }
+    scanner->delimiters[scanner->len++] = delimiter;
+    lexer->result_symbol = valid_symbols[STRING_START] ? STRING_START : CORD_START;
+    return true;
+}
 
-    bool found_end_of_line = false;
-    uint32_t indent_length = 0;
-    int32_t first_comment_indent_length = -1;
+static void skip_gap_and_comments(TSLexer *lexer) {
     for (;;) {
-        if (lexer->lookahead == '\n') {
-            found_end_of_line = true;
-            indent_length = 0;
-            skip(lexer);
-        } else if (lexer->lookahead == ' ') {
-            indent_length++;
-            skip(lexer);
-        } else if (lexer->lookahead == '\r' || lexer->lookahead == '\f') {
-            indent_length = 0;
-            skip(lexer);
-        } else if (lexer->lookahead == '\t') {
-            indent_length += 8;
-            skip(lexer);
-        } else if (lexer->lookahead == '\\') {
-            skip(lexer);
-            if (lexer->lookahead == '\r') {
-                skip(lexer);
-            }
-            if (lexer->lookahead == '\n' || lexer->eof(lexer)) {
-                skip(lexer);
-            } else {
-                return false;
-            }
-        } else if (lexer->eof(lexer)) {
-            indent_length = 0;
-            found_end_of_line = true;
-            break;
-        } else {
-            break;
+        while (lexer->lookahead == ' ' || lexer->lookahead == '\n') {
+            advance(lexer);
+        }
+        if (lexer->lookahead != ':') {
+            return;
+        }
+        while (!lexer->eof(lexer) && lexer->lookahead != '\n') {
+            advance(lexer);
         }
     }
+}
 
-    if (found_end_of_line) {
-        if (scanner->indents.len > 0) {
-            uint16_t current_indent_length = VEC_BACK(scanner->indents);
-
-            if (valid_symbols[INDENT] &&
-                indent_length > current_indent_length) {
-                VEC_PUSH(scanner->indents, indent_length);
-                lexer->result_symbol = INDENT;
-                return true;
-            }
-        }
+// The `~` of `<a ~>`. The `~>` rune is followed by a gap or `(` and then its hint, a `%` term;
+// anything else after `~>` means the `>` closes a tank.
+static bool scan_null_before_close(TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    if (lexer->lookahead != '>') {
+        return false;
     }
-
-    if (first_comment_indent_length == -1 && valid_symbols[STRING_START]) {
-        Delimiter delimiter = new_delimiter();
-
-        if (lexer->lookahead == '\'') {
-            set_end_character(&delimiter, '\'');
-            advance(lexer);
-            lexer->mark_end(lexer);
-            if (lexer->lookahead == '\'') {
-                advance(lexer);
-                if (lexer->lookahead == '\'') {
-                    advance(lexer);
-                    lexer->mark_end(lexer);
-                    set_triple(&delimiter);
-                }
-            }
-        } else if (lexer->lookahead == '"') {
-            set_end_character(&delimiter, '"');
-            advance(lexer);
-            lexer->mark_end(lexer);
-            if (lexer->lookahead == '"') {
-                advance(lexer);
-                if (lexer->lookahead == '"') {
-                    advance(lexer);
-                    lexer->mark_end(lexer);
-                    set_triple(&delimiter);
-                }
-            }
-        }
-
-        if (end_character(&delimiter)) {
-            VEC_PUSH(scanner->delimiters, delimiter);
-            lexer->result_symbol = STRING_START;
-
+    advance(lexer);
+    lexer->result_symbol = NULL_BEFORE_CLOSE;
+    if (lexer->lookahead == ' ') {
+        advance(lexer);
+        if (lexer->lookahead != ' ' && lexer->lookahead != '\n' && lexer->lookahead != ':') {
             return true;
         }
+    } else if (lexer->lookahead == '(') {
+        advance(lexer);
+    } else if (lexer->lookahead != '\n') {
+        return true;
     }
+    skip_gap_and_comments(lexer);
+    return lexer->lookahead != '%';
+}
 
+// The `^` of `a^~b`. It follows its left side directly, where no rune can start.
+static bool scan_caret_before_null(TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    lexer->result_symbol = CARET_BEFORE_NULL;
+    return lexer->lookahead == '~';
+}
+
+// Returns the content before the closing quote or an interpolation, or else the closing quote.
+static bool scan_string(Scanner *scanner, TSLexer *lexer) {
+    uint8_t delimiter = scanner->delimiters[scanner->len - 1];
+    bool is_tape = delimiter & DOUBLE_QUOTE;
+    bool is_triple = delimiter & TRIPLE;
+    int32_t quote = is_tape ? '"' : '\'';
+    bool has_content = false;
+
+    lexer->result_symbol = STRING_CONTENT;
+    while (!lexer->eof(lexer)) {
+        lexer->mark_end(lexer);
+        if (is_tape && lexer->lookahead == '{') {
+            return has_content;
+        }
+        if (lexer->lookahead == quote) {
+            unsigned needed = is_triple ? 3 : 1;
+            unsigned count = 0;
+            while (count < needed && lexer->lookahead == quote) {
+                advance(lexer);
+                count++;
+            }
+            if (count == needed) {
+                if (!has_content) {
+                    lexer->mark_end(lexer);
+                    lexer->result_symbol = STRING_END;
+                    scanner->len--;
+                }
+                return true;
+            }
+        } else if (lexer->lookahead == '\n' && !is_triple) {
+            return false;
+        } else if (lexer->lookahead == '\\') {
+            advance(lexer);
+            if (!lexer->eof(lexer)) {
+                advance(lexer);
+            }
+        } else {
+            advance(lexer);
+        }
+        has_content = true;
+    }
     return false;
 }
 
-unsigned tree_sitter_hoon_external_scanner_serialize(void *payload,
-                                                       char *buffer) {
+bool tree_sitter_hoon_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     Scanner *scanner = (Scanner *)payload;
-
-    size_t size = 0;
-
-    size_t delimiter_count = scanner->delimiters.len;
-    if (delimiter_count > UINT8_MAX) {
-        delimiter_count = UINT8_MAX;
+    // Every symbol is valid at once only during error recovery, where a quote opens a new string.
+    bool recovering = valid_symbols[STRING_START] && valid_symbols[STRING_CONTENT];
+    if (valid_symbols[STRING_CONTENT] && !recovering && scanner->len > 0) {
+        return scan_string(scanner, lexer);
     }
-    buffer[size++] = (char)delimiter_count;
-
-    if (delimiter_count > 0) {
-        memcpy(&buffer[size], scanner->delimiters.data, delimiter_count);
+    if (valid_symbols[NULL_BEFORE_CLOSE] && lexer->lookahead == '~') {
+        return scan_null_before_close(lexer);
     }
-    size += delimiter_count;
-
-    int iter = 1;
-    for (; iter < scanner->indents.len &&
-           size < TREE_SITTER_SERIALIZATION_BUFFER_SIZE;
-         ++iter) {
-        // yeah, it narrows the value but it's fine?
-        buffer[size++] = (char)scanner->indents.data[iter];
+    if (valid_symbols[CARET_BEFORE_NULL] && lexer->lookahead == '^') {
+        return scan_caret_before_null(lexer);
     }
-
-    return size;
+    return (valid_symbols[STRING_START] || valid_symbols[CORD_START]) && scan_start(scanner, lexer, valid_symbols);
 }
 
-void tree_sitter_hoon_external_scanner_deserialize(void *payload,
-                                                     const char *buffer,
-                                                     unsigned length) {
+unsigned tree_sitter_hoon_external_scanner_serialize(void *payload, char *buffer) {
     Scanner *scanner = (Scanner *)payload;
+    memcpy(buffer, scanner->delimiters, scanner->len);
+    return scanner->len;
+}
 
-    VEC_CLEAR(scanner->delimiters);
-    VEC_CLEAR(scanner->indents);
-    VEC_PUSH(scanner->indents, 0);
-
-    if (length > 0) {
-        size_t size = 0;
-
-        size_t delimiter_count = (uint8_t)buffer[size++];
-        if (delimiter_count > 0) {
-            VEC_GROW(scanner->delimiters, delimiter_count);
-            scanner->delimiters.len = delimiter_count;
-            memcpy(scanner->delimiters.data, &buffer[size], delimiter_count);
-            size += delimiter_count;
-        }
-
-        for (; size < length; size++) {
-            VEC_PUSH(scanner->indents, (unsigned char)buffer[size]);
-        }
+void tree_sitter_hoon_external_scanner_deserialize(void *payload, const char *buffer, unsigned length) {
+    Scanner *scanner = (Scanner *)payload;
+    scanner->len = 0;
+    if (length > 0 && length <= sizeof(scanner->delimiters)) {
+        memcpy(scanner->delimiters, buffer, length);
+        scanner->len = length;
     }
 }
 
-void *tree_sitter_hoon_external_scanner_create() {
-#if defined(__STDC_VERSION__) && (__STDC_VERSION__ >= 201112L)
-    _Static_assert(sizeof(Delimiter) == sizeof(char), "");
-#else
-    assert(sizeof(Delimiter) == sizeof(char));
-#endif
-    Scanner *scanner = calloc(1, sizeof(Scanner));
-    scanner->indents = indent_vec_new();
-    scanner->delimiters = delimiter_vec_new();
-    tree_sitter_hoon_external_scanner_deserialize(scanner, NULL, 0);
-    return scanner;
-}
+void *tree_sitter_hoon_external_scanner_create(void) { return ts_calloc(1, sizeof(Scanner)); }
 
-void tree_sitter_hoon_external_scanner_destroy(void *payload) {
-    Scanner *scanner = (Scanner *)payload;
-    VEC_FREE(scanner->indents);
-    VEC_FREE(scanner->delimiters);
-    free(scanner);
-}
+void tree_sitter_hoon_external_scanner_destroy(void *payload) { ts_free(payload); }

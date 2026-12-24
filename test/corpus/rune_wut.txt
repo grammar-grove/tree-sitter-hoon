@@ -65,7 +65,7 @@ wutcol_tall
 ---
 
 (source_file
-    (wutcolTall (rune) (rune) (Gap) (name) (Gap) (name) (Gap) (number))
+    (wutcolTall (rune) (Gap) (name) (Gap) (name) (Gap) (number))
 )
 
 ==================
@@ -75,7 +75,7 @@ wutcol_wide
 ---
 
 (source_file
-    (wutcolWide (rune) (rune) (name) (name) (number))
+    (wutcolWide (rune) (name) (name) (number))
 )
 
 ==================
