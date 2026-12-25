@@ -13580,19 +13580,22 @@
                       "type": "SEQ",
                       "members": [
                         {
-                          "type": "STRING",
-                          "value": "/~"
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_slashBeforeNull"
+                          },
+                          "named": false,
+                          "value": "/"
                         },
                         {
-                          "type": "REPEAT1",
+                          "type": "ALIAS",
                           "content": {
                             "type": "STRING",
-                            "value": "/"
-                          }
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "_pathSegment"
+                            "value": "~"
+                          },
+                          "named": true,
+                          "value": "mold"
                         }
                       ]
                     },
@@ -14031,6 +14034,10 @@
     {
       "type": "SYMBOL",
       "name": "_cordStart"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_slashBeforeNull"
     }
   ],
   "inline": [],

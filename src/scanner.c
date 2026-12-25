@@ -12,6 +12,7 @@ enum TokenType {
     NULL_BEFORE_CLOSE,
     CARET_BEFORE_NULL,
     CORD_START,
+    SLASH_BEFORE_NULL,
 };
 
 enum {
@@ -96,6 +97,18 @@ static bool scan_caret_before_null(TSLexer *lexer) {
     return lexer->lookahead == '~';
 }
 
+// The first `/` of `/~/`, which the lexer would otherwise read as the start of the `/~` rune.
+static bool scan_slash_before_null(TSLexer *lexer) {
+    advance(lexer);
+    lexer->mark_end(lexer);
+    lexer->result_symbol = SLASH_BEFORE_NULL;
+    if (lexer->lookahead != '~') {
+        return false;
+    }
+    advance(lexer);
+    return lexer->lookahead == '/';
+}
+
 // Returns the content before the closing quote or an interpolation, or else the closing quote.
 static bool scan_string(Scanner *scanner, TSLexer *lexer) {
     uint8_t delimiter = scanner->delimiters[scanner->len - 1];
@@ -152,6 +165,9 @@ bool tree_sitter_hoon_external_scanner_scan(void *payload, TSLexer *lexer, const
     }
     if (valid_symbols[CARET_BEFORE_NULL] && lexer->lookahead == '^') {
         return scan_caret_before_null(lexer);
+    }
+    if (valid_symbols[SLASH_BEFORE_NULL] && lexer->lookahead == '/') {
+        return scan_slash_before_null(lexer);
     }
     return (valid_symbols[STRING_START] || valid_symbols[CORD_START]) && scan_start(scanner, lexer, valid_symbols);
 }

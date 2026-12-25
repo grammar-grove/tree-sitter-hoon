@@ -43,8 +43,23 @@ a path that starts with a sig
 
 (source_file
   (path
+    (mold)
     (name)
     (phonemic)))
+
+==================
+a path that starts with a sig in a wide call
+==================
+(weld /~/retry wire)
+------------------
+
+(source_file
+  (gateCall
+    (name)
+    (path
+      (mold)
+      (name))
+    (name)))
 
 ==================
 a wide hint with a priority

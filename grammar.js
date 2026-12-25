@@ -1258,8 +1258,8 @@ module.exports = grammar({
           seq(
             choice(
               seq(repeat1("/"), $._pathSegment),
-              // `/~/` starts the path, where `/~` alone is the rune.
-              seq("/~", repeat1("/"), $._pathSegment),
+              // In `/~/` the `~` is a segment, where `/~` alone is the rune.
+              seq(alias($._slashBeforeNull, "/"), alias("~", $.mold)),
               alias(token(/\/~([a-z]{3}|[a-z]{6})(--?[a-z]{6})*/), $.phonemic),
               seq("/$/", repeat("/"), $._pathSegment),
               token(/\/=([a-z][a-z0-9-]*)?=/),
@@ -1336,5 +1336,6 @@ module.exports = grammar({
     $._nullBeforeClose,
     $._caretBeforeNull,
     $._cordStart,
+    $._slashBeforeNull,
   ],
 });
