@@ -15,6 +15,11 @@ merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) rec
 A `;>` marker and the lines among an element's children that are not Sail are Markdown (Udon). Each such line is one
 `sailMarkdown` node; the Markdown inside it is not parsed.
 
+## Known limitations
+
+`=^scope`, the face of a parent wing, is an error as the first item of a `,[...]` mold: there `=^` is read as the rune,
+and reading it both ways breaks the common `=^subs:s`.
+
 ## Use
 
 This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which

@@ -13,3 +13,57 @@ basic mold
     (mold) (Gap)
     (mold)
 )
+==================
+a face of a mold in a door after a comma
+==================
+,[=a:b c=@]
+,[=buoy:^versioned]
+------------------
+
+(source_file
+  (factoryGate
+    (wrapFace
+      (name)
+      (name))
+    (wrapFace
+      (name)
+      (aura)))
+  (Gap)
+  (factoryGate
+    (wrapFace
+      (name)
+      (parent
+        (name)))))
+
+==================
+a path that starts with a sig
+==================
+/~/negotiate/~zod
+------------------
+
+(source_file
+  (path
+    (name)
+    (phonemic)))
+
+==================
+a wide hint with a priority
+==================
+~&(>>> %a !!)
+~?(> a %b c)
+------------------
+
+(source_file
+  (sigpamWide
+    (rune)
+    (term
+      (name))
+    (zapzap
+      (rune)))
+  (Gap)
+  (sigwutWide
+    (rune)
+    (name)
+    (term
+      (name))
+    (name)))

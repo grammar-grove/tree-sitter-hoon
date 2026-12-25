@@ -41,7 +41,12 @@ module.exports = grammar({
         $.zapzap,
         alias($._pithPattern, $.path),
       ),
-    _specFace: ($) => prec.left(0, seq(optional($._specWide), "=", $._specWide)),
+    // `=a:b` is the face `a` of the mold `a:b`.
+    _specFace: ($) =>
+      prec.right(
+        0,
+        seq(optional($._specWide), "=", $._specWide, repeat(seq(":", choice($.parent, $.name, $.wingPath)))),
+      ),
     _wingTall: ($) => choice($._wingWide, $.tisgalTall, $.tisgarTall),
     _wingWide: ($) =>
       choice(
@@ -918,9 +923,29 @@ module.exports = grammar({
       ),
     siglusWide: ($) => seq(alias("~+", $.rune), "(", $._hoonWide, ")"),
     sigfasWide: ($) => seq(alias("~/", $.rune), "(", $._chumTall, $._space, $._hoonWide, ")"),
-    sigpamWide: ($) => seq(alias("~&", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
+    sigpamWide: ($) =>
+      seq(
+        alias("~&", $.rune),
+        "(",
+        optional(seq(choice(">", ">>", ">>>"), $._space)),
+        $._hoonWide,
+        $._space,
+        $._hoonWide,
+        ")",
+      ),
     sigtisWide: ($) => seq(alias("~=", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
-    sigwutWide: ($) => seq(alias("~?", $.rune), "(", $._hoonWide, $._space, $._hoonWide, $._space, $._hoonWide, ")"),
+    sigwutWide: ($) =>
+      seq(
+        alias("~?", $.rune),
+        "(",
+        optional(seq(choice(">", ">>", ">>>"), $._space)),
+        $._hoonWide,
+        $._space,
+        $._hoonWide,
+        $._space,
+        $._hoonWide,
+        ")",
+      ),
     sigzapWide: ($) => seq(alias("~!", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
     tisgarWide: ($) => seq(alias("=>", $.rune), "(", $._hoonWide, $._space, $._hoonWide, ")"),
     tisbarWide: ($) => seq(alias("=|", $.rune), "(", $._specWide, $._space, $._hoonWide, ")"),
@@ -1103,12 +1128,9 @@ module.exports = grammar({
     bunt: ($) => prec(1, seq("*", $._specWide)),
     // `,.+<` is the gate of a wing of the current subject.
     factoryGate: ($) =>
-      prec(
-        1,
-        choice(
-          seq(",", choice($._specWide, $.lark, $.resolveWingWithChanges)),
-          seq(",.", choice($.wingPath, $.lark, $.name)),
-        ),
+      choice(
+        seq(",", choice($._specWide, $.lark, $.resolveWingWithChanges)),
+        seq(",.", choice($.wingPath, $.lark, $.name)),
       ),
     twoArgstoN: ($) => seq(":(", $._hoonWide, repeat1(seq($._space, $._hoonWide)), ")"),
     composeExpressions: ($) => prec(3, seq($._hoonWide, repeat1(seq(":", $._hoonWide)))),
@@ -1236,6 +1258,8 @@ module.exports = grammar({
           seq(
             choice(
               seq(repeat1("/"), $._pathSegment),
+              // `/~/` starts the path, where `/~` alone is the rune.
+              seq("/~", repeat1("/"), $._pathSegment),
               alias(token(/\/~([a-z]{3}|[a-z]{6})(--?[a-z]{6})*/), $.phonemic),
               seq("/$/", repeat("/"), $._pathSegment),
               token(/\/=([a-z][a-z0-9-]*)?=/),
@@ -1272,6 +1296,10 @@ module.exports = grammar({
   },
   extras: ($) => [$.lineComment],
   conflicts: ($) => [
+    // `,[=a:b c]` is a mold for longer than the `,` of a skipped face can tell.
+    [$.factoryGate, $.stripFace],
+    [$._wingWide, $.factoryGate],
+    [$._specFace, $._skinWide, $.factoryGate],
     [$.gateCall, $.equality],
     [$._specFace, $._runeZaptis, $.wrapFace2, $.equality],
     [$._runeZapwut, $.typeUnion, $.mold],
